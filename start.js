@@ -71,7 +71,7 @@ function initStartScreen() {
 function renderMuteButton() {
   const m = Sound.isMuted();
   startEls.mute.setAttribute('aria-pressed', String(m));
-  startEls.mute.textContent = m ? '🔇' : '🔊';
+  startEls.mute.innerHTML = icon(m ? 'mute' : 'sound');
   startEls.mute.setAttribute('aria-label', m ? 'Sound off' : 'Sound on');
   startEls.mute.title = m ? 'Turn sound on' : 'Mute all sound';
 }
@@ -134,5 +134,5 @@ function drawStartBackground() {
     }
   }
   startEls.bg.setAttribute('viewBox', `0 0 ${w.toFixed(1)} ${h.toFixed(1)}`);
-  startEls.bg.innerHTML = `${svg}<path d="${edges}" fill="none" stroke="#1b1d21" stroke-width="4" stroke-linecap="round"/>`;
+  startEls.bg.innerHTML = `${svg}<path class="start-edges" pathLength="1" d="${edges}" fill="none" stroke="#1b1d21" stroke-width="4" stroke-linecap="round"/>`;
 }

@@ -1574,6 +1574,7 @@ function renderBorders() {
       d: paths[d],
       class: 'dborder' + (focus() === d ? ' focused' : ''),
       stroke: DISTRICT_COLORS[d],
+      color: DISTRICT_COLORS[d], // used by theme.css for the selected-district glow
       'clip-path': `url(#district-clip-${d})`,
     }));
   }
@@ -1772,7 +1773,7 @@ function renderMission(stats) {
   if (game.realistic) meta += ' On election day the state can swing a few points either way.';
   if (game.turnout) meta += ' Turnout varies: districts must be equal in people, but are decided by the votes actually cast.';
   let html = `<p class="mission-intro"><span class="mission-label">Mission</span> ${intro}
-    ${meta ? `<span class="mission-meta" title="${meta}">ⓘ</span>` : ''}</p><ul class="checklist">`;
+    ${meta ? `<span class="mission-meta" title="${meta}">${icon('info')}</span>` : ''}</p><ul class="checklist">`;
   items.forEach(([done, text, count], i) => {
     html += `<li class="${done ? 'done' : ''}" title="${text}">
       <span class="check" aria-hidden="true">${done ? '✓' : ''}</span>

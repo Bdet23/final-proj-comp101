@@ -355,7 +355,7 @@ function startMidRedraw() {
   c.capital -= MID_REDRAW_COST;
   c.midUsed = true;
   c.midPenalty += MID_REDRAW_RISK;
-  c.log.unshift(`${c.year} · You started a mid-decade redraw (−⚑${MID_REDRAW_COST}, lawsuit risk +${pctText(MID_REDRAW_RISK)}).`);
+  c.log.unshift(`${c.year} · You started a mid-decade redraw (−${icon('capital')}${MID_REDRAW_COST}, lawsuit risk +${pctText(MID_REDRAW_RISK)}).`);
   beginRedraw(c, 'mid');
   Sound.play('event');
   render();
@@ -1005,7 +1005,7 @@ function showCampaignElection(r) {
   openDialog(`
     <h2>${r.year} election: ${r.reached ? 'target reached' : 'short of target'}</h2>
     <p>You won <strong>${r.seats} of ${n}</strong> seats (target ${r.target}). The state swung ${swing} points ${dir},
-       and turnout was ${turnoutText}. You earned <strong>⚑${r.earned}</strong> political capital.</p>
+       and turnout was ${turnoutText}. You earned <strong>${icon('capital')}${r.earned}</strong> political capital.</p>
     <table class="results-table">
       <thead><tr><th>District</th><th class="num">Your vote</th><th>Winner</th></tr></thead>
       <tbody>${rows}</tbody>
@@ -1047,7 +1047,7 @@ function showDecadeSummary() {
   openDialog(`
     <h2>Campaign complete</h2>
     <p>${verdict} You won <strong>${sc.seats} seats</strong> across ${c.elections.length} elections over ${DECADES} decades,
-       and finished with ⚑${c.capital} capital.</p>
+       and finished with ${icon('capital')}${c.capital} capital.</p>
     ${decades.join('')}
     <p class="small">Censuses: ${censuses}.<br>Court cases: ${cases}.</p>
     <p class="small muted">Suburbs trended ${trendWord(c.typeTrend.suburban)} per decade, rural areas ${trendWord(c.typeTrend.rural)}
@@ -1069,7 +1069,7 @@ function driftLine(c) {
     `<span class="${x.delta > 0 ? 'ok' : 'bad'}">D${x.d + 1} ${x.delta > 0 ? '▲' : '▼'}${Math.abs(x.delta * 100).toFixed(1)}</span>`);
   if (!parts.length) parts.push('<span class="muted">little change in your districts</span>');
   const win = `win chance ${fmtChance(dr.winBefore)} → <strong class="${dr.winAfter >= dr.winBefore ? 'ok' : 'bad'}">${fmtChance(dr.winAfter)}</strong>`;
-  return `<p class="drift-line" title="Yearly drift: population growth and gradual partisan trends">📈 Over ${dr.year}: ${parts.join(' · ')}
+  return `<p class="drift-line" title="Yearly drift: population growth and gradual partisan trends">${icon('trend')} Over ${dr.year}: ${parts.join(' · ')}
     · population ${dr.pop >= 0 ? '+' : '−'}${Math.abs(dr.pop * 100).toFixed(1)}% · ${win}</p>`;
 }
 
@@ -1108,7 +1108,7 @@ function renderCampaign() {
     const state = !c ? '' : c.over || y < c.year ? 'done' : y === c.year ? 'current' : '';
     return `<li class="tl-year ${state} ${isElectionYear(y) ? 'election' : ''}">
       <span class="tl-label">${y}</span>
-      <span class="tl-mark" aria-hidden="true">${court ? '⚖' : isElectionYear(y) ? '🗳' : ''}</span>
+      <span class="tl-mark" aria-hidden="true">${court ? icon('court') : isElectionYear(y) ? icon('ballot') : ''}</span>
       <span class="tl-result ${e ? (e.reached ? 'ok' : 'bad') : ''}">${e ? `${e.seats}/${n}` : ''}</span>
     </li>`;
   }).join('');
@@ -1118,7 +1118,7 @@ function renderCampaign() {
     body = `<p class="camp-lead">Draw a legal map, then play <strong>${DECADES} decades, ${CAMPAIGN_FIRST_YEAR}–${CAMPAIGN_LAST_YEAR}</strong>.
       Each year brings an event; populations, leanings and turnout drift; every even year holds an election.
       After each decade's census the state may gain or lose a seat, and you redraw the map.
-      You start with <strong>⚑${START_CAPITAL}</strong> political capital to spend on choices and earn more at each election.
+      You start with <strong>${icon('capital')}${START_CAPITAL}</strong> political capital to spend on choices and earn more at each election.
       An extreme or unbalanced map can be challenged in court. Your score is the total seats you win.</p>
       <button type="button" class="primary" id="start-decade">Start the decade</button>`;
   } else if (c.over) {
@@ -1133,7 +1133,7 @@ function renderCampaign() {
       const at = Math.min(99, Math.max(1, Math.round(o.roll.value * 100)));
       rollHtml = `
         <div class="roll ${o.roll.ok ? 'roll-ok' : 'roll-bad'}">
-          <div class="roll-head">🎲 ${chance}% chance of success</div>
+          <div class="roll-head">${icon('dice')} ${chance}% chance of success</div>
           <div class="roll-bar" aria-hidden="true">
             <span class="roll-zone" style="width:${chance}%"></span>
             <span class="roll-marker" style="--at:${at}%"></span>
@@ -1148,7 +1148,7 @@ function renderCampaign() {
         <span class="${dlt > 0 ? 'ok' : 'bad'}">${dlt > 0 ? '▲' : '▼'} ${Math.abs(dlt * 100).toFixed(1)}</span></li>`;
     }).join('');
     const lines = [];
-    if (o.capital) lines.push(`<span class="${o.capital > 0 ? 'ok' : ''}">Capital ${o.capital > 0 ? '+' : '−'}⚑${Math.abs(o.capital)}</span> (now ⚑${c.capital})`);
+    if (o.capital) lines.push(`<span class="${o.capital > 0 ? 'ok' : ''}">Capital ${o.capital > 0 ? '+' : '−'}${icon('capital')}${Math.abs(o.capital)}</span> (now ${icon('capital')}${c.capital})`);
     if (o.tiles.length) lines.push(`${o.tiles.length} hex${o.tiles.length === 1 ? '' : 'es'} changed: outlined on the map`);
     if (o.mods.length) lines.push(`At the ${o.nextElection} election: ${o.mods.join(', ')}`);
     if (o.reform > 0) lines.push(`Lawsuit risk +${pctText(o.reform)} for the rest of the decade`);
@@ -1198,7 +1198,7 @@ function renderCampaign() {
       else if (pv && pv.length) {
         effect = pv.slice(0, 4).map((x) => `<span class="${x.delta > 0 ? 'ok' : 'bad'}">D${x.d + 1} ${x.delta > 0 ? '+' : '−'}${Math.abs(x.delta * 100).toFixed(1)}</span>`).join(' · ');
       } else effect = '<span class="muted">No change to your districts\' vote shares.</span>';
-      const cost = ch.cost ? `<span class="cost ${ch.cost > c.capital ? 'bad' : ''}">⚑${ch.cost}</span>` : ch.gain ? `<span class="cost ok">+⚑${ch.gain}</span>` : '';
+      const cost = ch.cost ? `<span class="cost ${ch.cost > c.capital ? 'bad' : ''}">${icon('capital')}${ch.cost}</span>` : ch.gain ? `<span class="cost ok">+${icon('capital')}${ch.gain}</span>` : '';
       const tooPoor = (ch.cost || 0) > c.capital;
       return `<button type="button" class="choice" data-choice="${i}" ${tooPoor ? 'disabled title="Not enough political capital"' : ''}>
         <span class="choice-label">${ch.label} ${cost}</span>
@@ -1209,12 +1209,12 @@ function renderCampaign() {
     body = `
       <div class="event-card ${ev.court ? 'court-card' : ''}">
         ${driftLine(c)}
-        <p class="event-year">${c.year}${isElectionYear(c.year) ? ' · election at year end' : ''}${ev.chain ? ` · <span class="chain-tag">🔗 follow-up: ${ev.chain}</span>` : ''}</p>
-        <h3>${ev.court ? '⚖ ' : ''}${ev.title}</h3>
+        <p class="event-year">${c.year}${isElectionYear(c.year) ? ' · election at year end' : ''}${ev.chain ? ` · <span class="chain-tag">${icon('chain')} follow-up: ${ev.chain}</span>` : ''}</p>
+        <h3>${ev.court ? icon('court') + ' ' : ''}${ev.title}</h3>
         <p>${ev.text}</p>
         <div class="choices">${choices}</div>
         ${!ev.court && !c.midUsed ? `<p class="mid-redraw-row"><button type="button" class="secondary small-btn" id="mid-redraw" ${c.capital < MID_REDRAW_COST ? 'disabled' : ''}
-          title="Redraw the whole map now, once per decade">Redraw mid-decade (⚑${MID_REDRAW_COST})</button>
+          title="Redraw the whole map now, once per decade">Redraw mid-decade (${icon('capital')}${MID_REDRAW_COST})</button>
           <span class="small muted">Once per decade; lawsuit risk +${pctText(MID_REDRAW_RISK)} for the rest of it.</span></p>` : ''}
         <p class="small muted">Effects show the change in each district's expected vote share at the ${nextElection} election.</p>
       </div>
@@ -1227,9 +1227,9 @@ function renderCampaign() {
       <h2>Campaign${c ? ` <span class="camp-decade">decade ${c.decade + 1} of ${DECADES} · ${decadeStart(c)}–${decadeEnd(c)}</span>` : ''}</h2>
       ${c ? `<span class="camp-stats">
         ${sparkline(c)}
-        ${c.commission ? '<span class="camp-stat bad" title="A reform initiative passed: an independent commission sets the rules for your next census map">🏛 Commission next census</span>' : ''}
-        <span class="camp-stat" title="Political capital: spend it on choices, earn it at elections">⚑ <strong>${c.capital}</strong> capital</span>
-        ${risk != null ? `<span class="camp-stat ${risk >= 0.25 ? 'bad' : ''}" title="Chance of a lawsuit next year: rises with your efficiency gap and districts out of population balance">⚖ ${pctText(risk)} lawsuit risk</span>` : ''}
+        ${c.commission ? '<span class="camp-stat bad" title="A reform initiative passed: an independent commission sets the rules for your next census map">' + icon('commission') + ' Commission next census</span>' : ''}
+        <span class="camp-stat" title="Political capital: spend it on choices, earn it at elections">${icon('capital')} <strong>${c.capital}</strong> capital</span>
+        ${risk != null ? `<span class="camp-stat ${risk >= 0.25 ? 'bad' : ''}" title="Chance of a lawsuit next year: rises with your efficiency gap and districts out of population balance">${icon('court')} ${pctText(risk)} lawsuit risk</span>` : ''}
         <span class="camp-stat">${sc.seats} seats won · target ${sc.reached}/${c.elections.length}</span>
       </span>` : ''}
     </div>

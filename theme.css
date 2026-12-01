@@ -1,0 +1,208 @@
+/* Visual style "map room" (loaded by theme.js).
+   Every rule is scoped to html[data-style="maproom"]; set STYLE_THEME = false
+   in theme.js to switch the whole look off. */
+
+/* ---------- 1. Palette: paper map, deep navy at night, gold accent ---------- */
+html[data-style="maproom"] {
+  --bg: #efe9dc;
+  --surface: #fbf8f1;
+  --surface-2: #f4efe3;
+  --text: #1f2430;
+  --muted: #555b66;
+  --border: #ddd4c2;
+  --accent: #c8961e;
+  --accent-text: #1f2430;
+  --good: #1f7a46;
+  --bad: #b3261e;
+  --unassigned: #e4ddce;
+  --tile-text: #1f2430;
+  --shadow: 0 1px 2px rgba(60, 45, 20, 0.06), 0 4px 14px rgba(60, 45, 20, 0.05);
+  --display: "Roboto Slab", Rockwell, "Georgia", serif;
+  --paper-hex: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='42' height='72.75' viewBox='0 0 42 72.75'%3E%3Cpath d='M21 0l21 12.12v24.25L21 48.5 0 36.37V12.12zM21 48.5v24.25M0 72.75' fill='none' stroke='%23b9a888' stroke-opacity='0.18'/%3E%3C/svg%3E");
+}
+@media (prefers-color-scheme: dark) {
+  html[data-style="maproom"]:not([data-theme="light"]) {
+    --bg: #0f1726;
+    --surface: #16213a;
+    --surface-2: #1b2844;
+    --text: #e8ecf3;
+    --muted: #aab4c6;
+    --border: #2b3a5a;
+    --accent: #e3b84f;
+    --accent-text: #10182a;
+    --good: #5fd08f;
+    --bad: #ff8a80;
+    --unassigned: #2a3654;
+    --tile-text: #e8ecf3;
+    --shadow: 0 4px 16px rgba(0, 0, 0, 0.35);
+    --paper-hex: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='42' height='72.75' viewBox='0 0 42 72.75'%3E%3Cpath d='M21 0l21 12.12v24.25L21 48.5 0 36.37V12.12zM21 48.5v24.25' fill='none' stroke='%2395a8d0' stroke-opacity='0.08'/%3E%3C/svg%3E");
+  }
+}
+html[data-style="maproom"][data-theme="dark"] {
+  --bg: #0f1726;
+  --surface: #16213a;
+  --surface-2: #1b2844;
+  --text: #e8ecf3;
+  --muted: #aab4c6;
+  --border: #2b3a5a;
+  --accent: #e3b84f;
+  --accent-text: #10182a;
+  --good: #5fd08f;
+  --bad: #ff8a80;
+  --unassigned: #2a3654;
+  --tile-text: #e8ecf3;
+  --shadow: 0 4px 16px rgba(0, 0, 0, 0.35);
+  --paper-hex: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='42' height='72.75' viewBox='0 0 42 72.75'%3E%3Cpath d='M21 0l21 12.12v24.25L21 48.5 0 36.37V12.12zM21 48.5v24.25' fill='none' stroke='%2395a8d0' stroke-opacity='0.08'/%3E%3C/svg%3E");
+}
+
+html[data-style="maproom"] body {
+  background-color: var(--bg);
+  background-image: var(--paper-hex);
+}
+
+/* ---------- 2. Typography: slab display font for headings ---------- */
+html[data-style="maproom"] h1,
+html[data-style="maproom"] h2,
+html[data-style="maproom"] h3,
+html[data-style="maproom"] .wordmark,
+html[data-style="maproom"] .mission-label,
+html[data-style="maproom"] summary {
+  font-family: var(--display);
+  font-weight: 600;
+  letter-spacing: 0;
+}
+html[data-style="maproom"] .wordmark { font-weight: 800; letter-spacing: 0.06em; }
+html[data-style="maproom"] .brand h1 { font-weight: 800; }
+
+/* Line icons (theme.js icon()) sit on the text baseline. */
+html[data-style="maproom"] .ico {
+  width: 1.05em;
+  height: 1.05em;
+  vertical-align: -0.17em;
+  flex: none;
+}
+html[data-style="maproom"] #mute-btn .ico { width: 1.2em; height: 1.2em; vertical-align: -0.25em; }
+
+/* ---------- 3. Fewer borders, three button styles ---------- */
+html[data-style="maproom"] .topbar {
+  background: color-mix(in srgb, var(--surface) 88%, transparent);
+  backdrop-filter: blur(6px);
+  border-bottom: 1px solid var(--border);
+}
+html[data-style="maproom"] .card,
+html[data-style="maproom"] .command,
+html[data-style="maproom"] .campaign,
+html[data-style="maproom"] .start-card {
+  border-color: transparent;
+  box-shadow: var(--shadow);
+}
+html[data-style="maproom"] .command { background: var(--surface); }
+
+/* Primary: solid gold. Secondary: quiet filled. Ghost: text only. */
+html[data-style="maproom"] button,
+html[data-style="maproom"] select { border-radius: 9px; }
+html[data-style="maproom"] button.primary {
+  box-shadow: 0 1px 0 rgba(0, 0, 0, 0.12), inset 0 1px 0 rgba(255, 255, 255, 0.25);
+  font-weight: 700;
+}
+html[data-style="maproom"] button.secondary,
+html[data-style="maproom"] select {
+  background: var(--surface-2);
+  border-color: transparent;
+}
+html[data-style="maproom"] button.secondary:hover,
+html[data-style="maproom"] select:hover { border-color: var(--border); }
+html[data-style="maproom"] button.ghost { border-color: transparent; }
+html[data-style="maproom"] button.ghost:hover { background: var(--surface-2); }
+
+/* Segmented controls become a single pill track. */
+html[data-style="maproom"] .segmented button {
+  background: var(--surface-2);
+  border-color: transparent;
+  margin-left: 0;
+}
+html[data-style="maproom"] .segmented button[aria-pressed="true"] {
+  background: var(--accent);
+  color: var(--accent-text);
+  font-weight: 650;
+}
+
+/* ---------- 4. Board: hex gaps, a lifted map, crisp district edges ---------- */
+html[data-style="maproom"] .tile .hex { stroke: var(--bg); stroke-width: 2.5; }
+html[data-style="maproom"] .tile:hover .hex { stroke: var(--text); stroke-width: 2.5; }
+html[data-style="maproom"] #board {
+  filter: drop-shadow(0 3px 6px rgba(40, 30, 10, 0.18));
+}
+@media (prefers-color-scheme: dark) {
+  html[data-style="maproom"]:not([data-theme="light"]) #board { filter: drop-shadow(0 4px 10px rgba(0, 0, 0, 0.5)); }
+}
+/* A thin dark edge on the outside of each district outline. */
+html[data-style="maproom"] .dborder {
+  paint-order: stroke;
+  filter: drop-shadow(0 0 0.6px rgba(0, 0, 0, 0.7));
+}
+/* The selected district glows instead of the others fading. */
+html[data-style="maproom"] .tile.faded .hex,
+html[data-style="maproom"] .tile.faded .inner,
+html[data-style="maproom"] .tile.faded .pop-outline { opacity: 1; }
+html[data-style="maproom"] .tile.faded text { opacity: 1; }
+html[data-style="maproom"] .dborder.focused {
+  stroke-width: 12;
+  filter: drop-shadow(0 0 0.6px rgba(0, 0, 0, 0.7)) drop-shadow(0 0 5px currentColor);
+  animation: mr-glow 1.8s ease-in-out infinite alternate;
+}
+@keyframes mr-glow { from { stroke-opacity: 1; } to { stroke-opacity: 0.72; } }
+
+/* Badge and region-marker rims follow the surface colour (dark mode). */
+html[data-style="maproom"] .badge rect,
+html[data-style="maproom"] .badge circle,
+html[data-style="maproom"] .region-mark circle { stroke: var(--surface); }
+
+/* ---------- 5. Sidebar hierarchy ---------- */
+html[data-style="maproom"] .sidebar h2 { font-size: 1.08rem; }
+html[data-style="maproom"] .district-row {
+  border-color: transparent;
+  background: var(--surface-2);
+}
+html[data-style="maproom"] .district-row:hover { border-color: var(--border); }
+html[data-style="maproom"] .district-row.active,
+html[data-style="maproom"] .tool-btn.active {
+  border-color: var(--accent);
+  box-shadow: inset 0 0 0 1px var(--accent);
+  background: color-mix(in srgb, var(--accent) 12%, var(--surface));
+}
+html[data-style="maproom"] .v-main { font-size: 1.02rem; font-weight: 800; }
+html[data-style="maproom"] .swatch { border-radius: 7px; box-shadow: inset 0 -2px 0 rgba(0, 0, 0, 0.18); }
+
+/* ---------- 6. Motion: results reveal, start-screen borders draw in ---------- */
+html[data-style="maproom"] dialog { border: none; border-radius: 16px; box-shadow: 0 18px 50px rgba(0, 0, 0, 0.3); }
+html[data-style="maproom"] dialog[open] .results-table tbody tr {
+  animation: mr-row-in 0.35s ease-out both;
+}
+html[data-style="maproom"] dialog[open] .results-table tbody tr:nth-child(2) { animation-delay: 0.06s; }
+html[data-style="maproom"] dialog[open] .results-table tbody tr:nth-child(3) { animation-delay: 0.12s; }
+html[data-style="maproom"] dialog[open] .results-table tbody tr:nth-child(4) { animation-delay: 0.18s; }
+html[data-style="maproom"] dialog[open] .results-table tbody tr:nth-child(5) { animation-delay: 0.24s; }
+html[data-style="maproom"] dialog[open] .results-table tbody tr:nth-child(6) { animation-delay: 0.30s; }
+html[data-style="maproom"] dialog[open] .results-table tbody tr:nth-child(7) { animation-delay: 0.36s; }
+html[data-style="maproom"] dialog[open] .results-table tbody tr:nth-child(8) { animation-delay: 0.42s; }
+html[data-style="maproom"] dialog[open] .results-table tbody tr:nth-child(n+9) { animation-delay: 0.48s; }
+@keyframes mr-row-in { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+
+html[data-style="maproom"] .start-bg { opacity: 0.2; }
+html[data-style="maproom"] .start-bg .start-edges {
+  stroke: var(--text);
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  animation: mr-draw 3.2s ease-in-out 0.3s forwards;
+}
+@keyframes mr-draw { to { stroke-dashoffset: 0; } }
+html[data-style="maproom"] .logo-hex polygon[fill="#c0392b"] { fill: rgb(180, 63, 54); }
+html[data-style="maproom"] .logo-hex polygon[fill="#2b5fb4"] { fill: rgb(47, 98, 168); }
+html[data-style="maproom"] .logo-hex polygon[fill="none"] { stroke: var(--accent); }
+
+@media (prefers-reduced-motion: reduce) {
+  html[data-style="maproom"] .dborder.focused,
+  html[data-style="maproom"] dialog[open] .results-table tbody tr { animation: none; }
+  html[data-style="maproom"] .start-bg .start-edges { animation: none; stroke-dashoffset: 0; }
+}

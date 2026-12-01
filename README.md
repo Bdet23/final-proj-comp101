@@ -101,3 +101,9 @@ The game is plain HTML, CSS and JavaScript with no build step. Open `index.html`
 - `index.html` – page layout
 - `style.css` – styles (supports light and dark mode)
 - `game.js` – map generation, district rules and game interface
+- `campaign.js`, `start.js`, `sound.js` – campaign mode, start screen, synthesized sound
+- `theme.js`, `theme.css` – the "map room" visual style (paper-map colours, gold accent, slab headings, line icons, selected-district glow, animated results)
+
+## Visual style
+
+The look is switched by one line in `theme.js`: `const STYLE_THEME = true;`. Set it to `false` and the game returns to the original style (system font, blue accent, emoji icons, original palettes); every rule in `theme.css` only applies while it is on.
