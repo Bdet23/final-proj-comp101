@@ -146,6 +146,22 @@ const Sound = (() => {
     fanfare: (start = 0) => {
       [523.25, 659.25, 783.99, 1046.5].forEach((f, i) => tone({ freq: f, type: 'triangle', start: start + i * 0.12, dur: i === 3 ? 0.6 : 0.16, vol: 0.35 }));
     },
+    // Office sounds (used by the office style in office.js).
+    scratch: () => noise({ dur: 0.07 + Math.random() * 0.05, vol: 0.05, freq: 2600 + Math.random() * 1800 }),
+    rustle: () => {
+      for (let i = 0; i < 7; i++) noise({ start: i * 0.035 + Math.random() * 0.02, dur: 0.07, vol: 0.04 + Math.random() * 0.04, freq: 1400 + Math.random() * 3500 });
+    },
+    type: () => {
+      for (let i = 0; i < 9; i++) {
+        const s = i * 0.075 + Math.random() * 0.03;
+        noise({ start: s, dur: 0.025, vol: 0.14, freq: 2200 + Math.random() * 800 });
+        tone({ freq: 180, start: s, dur: 0.03, vol: 0.08 });
+      }
+    },
+    stamp: () => {
+      tone({ freq: 120, to: 48, dur: 0.22, vol: 0.75 });
+      noise({ dur: 0.05, vol: 0.45, freq: 500 });
+    },
     fall: (start = 0) => tone({ freq: 392, to: 165, type: 'triangle', start, dur: 0.9, vol: 0.35 }),
   };
 

@@ -105,8 +105,13 @@ The game is plain HTML, CSS and JavaScript with no build step. Open `index.html`
 - `game.js` – map generation, district rules and game interface
 - `campaign.js`, `start.js`, `sound.js` – campaign mode, start screen, synthesized sound
 - `music.js` – the generated jazz soundtrack
-- `theme.js`, `theme.css` – the "map room" visual style (paper-map colours, gold accent, slab headings, line icons, selected-district glow, animated results)
+- `office.css`, `office.js` – the "office" visual style
+- `theme.js`, `theme.css` – the style switch and the "map room" visual style (paper-map colours, gold accent, slab headings, line icons, selected-district glow, animated results)
 
 ## Visual style
 
-The look is switched by one line in `theme.js`: `const STYLE_THEME = true;`. Set it to `false` and the game returns to the original style (system font, blue accent, emoji icons, original palettes); every rule in `theme.css` only applies while it is on.
+The look is switched by one line in `theme.js`: `const STYLE_THEME = 'office';`
+
+- `'office'` (current): the game is a redistricting desk. A walnut desk lit by a lamp, a green leather blotter holding the work, the map as a pinned survey sheet with a typed title block and marker-drawn district lines, the mission on a clipboard, **Hold election** as a rubber stamp, the districts as index cards on a legal pad, the tutorial on a sticky note, campaign events as telegrams and results as a typed memo stamped CERTIFIED or REJECTED. A mug, pencil and paper clips sit on the desk, and office sounds (pencil scratch, paper rustle, typewriter, stamp) join the music. Files: `office.css`, `office.js`.
+- `'maproom'`: paper-map colours, gold accent, slab headings, line icons, glowing selected district (`theme.css`).
+- `false`: the original style.

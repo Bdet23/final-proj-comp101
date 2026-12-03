@@ -1,10 +1,14 @@
-// Visual style "map room": a paper-map look with a gold accent, line icons
-// instead of emoji, a slab display font and a refreshed colour palette.
-//
-// ROLLBACK: set STYLE_THEME to false. Every rule in theme.css is scoped to
-// html[data-style="maproom"], and icon() falls back to the original emoji,
-// so the game then looks exactly as it did before this file existed.
-const STYLE_THEME = true;
+// Visual styles, switched by STYLE_THEME:
+//   'office'  – the game as a redistricting desk: wood, a leather blotter, the
+//               map as a pinned sheet, a clipboard, a legal pad, memos and a
+//               rubber stamp (office.css + office.js, on top of 'maproom').
+//   'maproom' – a paper-map look with a gold accent, line icons instead of
+//               emoji, a slab display font and a refreshed colour palette.
+//   false     – the original look.
+// ROLLBACK: change the value. Every rule in theme.css is scoped to
+// html[data-style~="maproom"] and every rule in office.css to
+// html[data-style~="office"]; icon() falls back to the original emoji.
+const STYLE_THEME = 'office';
 
 // Loaded after game.js and before the page finishes loading, so the palettes
 // below are swapped in before the first render.
@@ -45,7 +49,8 @@ function icon(name) {
 
 (function applyStyleTheme() {
   if (!STYLE_THEME || typeof document === 'undefined') return;
-  document.documentElement.dataset.style = 'maproom';
+  const office = STYLE_THEME === 'office';
+  document.documentElement.dataset.style = office ? 'maproom office' : 'maproom';
   // Palettes are mutated in place so every existing reference picks them up.
   DISTRICT_COLORS.splice(0, DISTRICT_COLORS.length, ...THEME_DISTRICT_COLORS);
   PLAYER_RGB.splice(0, 3, ...THEME_PLAYER_RGB);
@@ -58,10 +63,18 @@ function icon(name) {
   }
   const font = document.createElement('link');
   font.rel = 'stylesheet';
-  font.href = 'https://fonts.googleapis.com/css2?family=Roboto+Slab:wght@600;800&display=swap';
+  font.href = office
+    ? 'https://fonts.googleapis.com/css2?family=Caveat:wght@600;700&family=Courier+Prime:wght@400;700&family=Roboto+Slab:wght@600;800&family=Special+Elite&display=swap'
+    : 'https://fonts.googleapis.com/css2?family=Roboto+Slab:wght@600;800&display=swap';
   document.head.append(font);
   const css = document.createElement('link');
   css.rel = 'stylesheet';
-  css.href = 'theme.css?v=25';
+  css.href = 'theme.css?v=26';
   document.head.append(css);
+  if (office) {
+    const oc = document.createElement('link');
+    oc.rel = 'stylesheet';
+    oc.href = 'office.css?v=26';
+    document.head.append(oc);
+  }
 })();

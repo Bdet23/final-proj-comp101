@@ -1,0 +1,518 @@
+/* Visual style "office": the game is a redistricting desk.
+   Loaded by theme.js when STYLE_THEME = 'office'. Every rule is scoped to
+   html[data-style~="office"]; the map-room rules in theme.css still apply
+   underneath (icons, palettes, button shapes).
+
+   The scene: a walnut desk lit by a lamp, a green leather blotter holding the
+   work, the map as a pinned sheet of paper, the mission on a clipboard, the
+   districts on a legal pad, results as a typed memo with a rubber stamp. */
+
+/* ---------- Tokens: paper and ink (the same day and night; the desk changes) ---------- */
+/* :not(#_) lifts specificity above theme.css's dark-mode token rules. */
+html[data-style~="office"]:not(#_) {
+  --bg: #f3ead4;          /* paper: also the gap between hexes */
+  --surface: #fbf6e9;
+  --surface-2: #f1e8d2;
+  --text: #2b241b;
+  --muted: #6a5c48;
+  --border: #d8c9a8;
+  --accent: #2f5d4a;      /* banker's-lamp green */
+  --accent-text: #fbf6e9;
+  --good: #2c7a45;
+  --bad: #b0302a;
+  --unassigned: #e6dbc0;
+  --tile-text: #2b241b;
+  --shadow: 0 1px 1px rgba(40, 25, 10, 0.18), 0 6px 14px rgba(30, 18, 6, 0.28);
+  --ink-red: #b3312b;
+  --cream: #f1e6cc;
+  --typed: "Courier Prime", "Courier New", ui-monospace, monospace;
+  --stamp: "Special Elite", "Courier New", monospace;
+  --hand: "Caveat", "Segoe Print", cursive;
+  --display: "Special Elite", "Courier New", monospace;
+  --paper-grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='p'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' seed='4'/%3E%3CfeColorMatrix values='0 0 0 0 0.45 0 0 0 0 0.36 0 0 0 0 0.22 0 0 0 0.09 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23p)'/%3E%3C/svg%3E");
+  --wood-grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='700' height='700'%3E%3Cfilter id='w'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.004 0.09' numOctaves='4' seed='11'/%3E%3CfeColorMatrix values='0 0 0 0 0.16 0 0 0 0 0.08 0 0 0 0 0.03 1.6 0 0 0 -0.55'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23w)'/%3E%3C/svg%3E");
+  --leather-grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cfilter id='l'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.55' numOctaves='3' seed='2'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0.05 0 0 0 0 0.02 0 0 0 0.22 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23l)'/%3E%3C/svg%3E");
+  --desk: #7a4f2e;
+  --lamp: rgba(255, 214, 150, 0.22);
+  --desk-shade: rgba(20, 10, 2, 0.35);
+}
+@media (prefers-color-scheme: dark) {
+  html[data-style~="office"]:not([data-theme="light"]):not(#_) {
+    --desk: #3e2716;
+    --lamp: rgba(255, 196, 120, 0.3);
+    --desk-shade: rgba(5, 2, 0, 0.7);
+  }
+}
+html[data-style~="office"][data-theme="dark"]:not(#_) {
+  --desk: #3e2716;
+  --lamp: rgba(255, 196, 120, 0.3);
+  --desk-shade: rgba(5, 2, 0, 0.7);
+}
+
+/* ---------- The desk ---------- */
+html[data-style~="office"] body {
+  background-color: var(--desk);
+  background-image:
+    radial-gradient(ellipse 70% 60% at 22% 18%, var(--lamp), transparent 70%),
+    radial-gradient(ellipse 120% 90% at 50% 40%, transparent 55%, var(--desk-shade)),
+    var(--wood-grain);
+  background-size: auto, auto, 700px 700px;
+  background-attachment: fixed;
+}
+html[data-style~="office"] .layout { position: relative; z-index: 1; }
+
+/* Typed and stamped type. */
+html[data-style~="office"] h1,
+html[data-style~="office"] h2,
+html[data-style~="office"] h3,
+html[data-style~="office"] summary,
+html[data-style~="office"] .mission-label,
+html[data-style~="office"] .seg-label,
+html[data-style~="office"] .s-label {
+  font-family: var(--stamp);
+  font-weight: 400;
+  letter-spacing: 0.02em;
+}
+
+/* ---------- Header: the desk's front edge, with a brass nameplate ---------- */
+html[data-style~="office"] .topbar {
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.06), rgba(0, 0, 0, 0.25)),
+    #3a2414;
+  background-image: linear-gradient(180deg, rgba(255, 255, 255, 0.07), rgba(0, 0, 0, 0.3)), var(--wood-grain);
+  background-color: #3f2715;
+  border-bottom: 3px solid #241509;
+  backdrop-filter: none;
+  color: var(--cream);
+  position: relative;
+  z-index: 2;
+}
+html[data-style~="office"] .topbar .seg-label,
+html[data-style~="office"] .topbar .size-label { color: #e8d9b8; }
+html[data-style~="office"] .brand h1 {
+  font-family: var(--stamp);
+  font-size: 1.15rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: #3b2a10;
+  padding: 0.2rem 0.8rem;
+  border-radius: 4px;
+  background: linear-gradient(180deg, #f3d98a 0%, #c9a24a 45%, #a9822f 55%, #e2c472 100%);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.6), inset 0 -1px 0 rgba(0, 0, 0, 0.3), 0 2px 3px rgba(0, 0, 0, 0.5);
+  text-shadow: 0 1px 0 rgba(255, 240, 200, 0.6);
+}
+html[data-style~="office"] .subtitle { color: #d8c6a0; font-family: var(--hand); font-size: 1.15rem; }
+html[data-style~="office"] .topbar button,
+html[data-style~="office"] .topbar select {
+  background: var(--surface);
+  color: var(--text);
+  border-color: transparent;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.45);
+}
+html[data-style~="office"] .topbar .segmented button[aria-pressed="true"] {
+  background: var(--accent);
+  color: var(--accent-text);
+}
+
+/* ---------- The blotter: green leather pad that holds the work ---------- */
+html[data-style~="office"] .board-wrap {
+  background-color: #2e4a3b;
+  background-image: radial-gradient(ellipse at 30% 10%, rgba(255, 230, 170, 0.12), transparent 60%), var(--leather-grain);
+  border: 1px solid #1c2e24;
+  border-radius: 10px;
+  outline: 2px dashed rgba(236, 222, 184, 0.35);
+  outline-offset: -7px;
+  box-shadow: 0 10px 24px rgba(10, 5, 0, 0.45), inset 0 0 40px rgba(0, 0, 0, 0.35);
+  color: var(--cream);
+  padding: 0.9rem;
+}
+html[data-style~="office"] .board-toolbar .seg-label,
+html[data-style~="office"] .board-wrap > .board-toolbar .link-btn,
+html[data-style~="office"] #uncertainty-info { color: #e9dcbc; }
+
+/* Folder tabs for the colour and number toggles. */
+html[data-style~="office"] .board-toolbar .segmented button {
+  background: #e3cf9e;
+  color: #3a2c16;
+  border-radius: 7px 7px 0 0;
+  margin-right: 2px;
+  box-shadow: inset 0 -3px 0 rgba(0, 0, 0, 0.12);
+}
+html[data-style~="office"] .board-toolbar .segmented button[aria-pressed="true"] {
+  background: var(--surface);
+  color: var(--text);
+  box-shadow: none;
+  transform: translateY(-2px);
+}
+html[data-style~="office"] .board-toolbar .segmented button:nth-child(2),
+html[data-style~="office"] .board-toolbar .segmented button:last-child { border-radius: 7px 7px 0 0; }
+html[data-style~="office"] .board-toolbar #stress-toggle { background: var(--surface); color: var(--text); }
+
+/* ---------- Paper (shared) ---------- */
+html[data-style~="office"] .board-area,
+html[data-style~="office"] .command,
+html[data-style~="office"] .campaign,
+html[data-style~="office"] .legend,
+html[data-style~="office"] .uncertainty-bar,
+html[data-style~="office"] dialog,
+html[data-style~="office"] .tooltip {
+  background-color: var(--surface);
+  background-image: var(--paper-grain);
+  color: var(--text);
+}
+
+/* ---------- The map: a pinned survey sheet ---------- */
+html[data-style~="office"] .board-area {
+  border-radius: 2px;
+  padding: 2rem 0.6rem 0.6rem;
+  box-shadow: 0 2px 3px rgba(0, 0, 0, 0.35), 0 14px 22px rgba(0, 0, 0, 0.3);
+  background-image:
+    linear-gradient(90deg, transparent 49.6%, rgba(120, 95, 60, 0.12) 50%, transparent 50.4%),
+    linear-gradient(180deg, transparent 49.4%, rgba(120, 95, 60, 0.1) 50%, transparent 50.6%),
+    var(--paper-grain);
+}
+html[data-style~="office"] .board-area::before,
+html[data-style~="office"] .board-area::after {
+  content: "";
+  position: absolute;
+  top: 9px;
+  width: 15px;
+  height: 15px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, #ff8a7a, #c0322a 45%, #7d1712 100%);
+  box-shadow: 2px 4px 4px rgba(0, 0, 0, 0.45);
+  z-index: 3;
+  pointer-events: none;
+}
+html[data-style~="office"] .board-area::before { left: 10px; }
+html[data-style~="office"] .board-area::after { right: 10px; }
+html[data-style~="office"] #board { filter: none; }
+html[data-style~="office"] .zoom-controls { top: 2.2rem; }
+
+/* The title block typed across the top of the sheet (office.js fills it). */
+html[data-style~="office"] .map-titleblock {
+  position: absolute;
+  top: 0.45rem;
+  left: 2.2rem;
+  right: 2.2rem;
+  font-family: var(--typed);
+  font-size: 0.78rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #5b4c36;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  border-bottom: 1px solid rgba(90, 70, 40, 0.35);
+  padding-bottom: 0.15rem;
+  pointer-events: none;
+}
+html[data-style~="office"] .map-titleblock b { color: var(--text); font-weight: 700; }
+
+/* Hexes: flat ink on paper, gaps in the paper colour, numbers typed. */
+html[data-style~="office"] .tile .hex { stroke: var(--bg); }
+html[data-style~="office"] .tile text { font-family: var(--typed); }
+html[data-style~="office"] .tile .num { font-weight: 700; }
+/* District lines: drawn in marker (office.js adds the roughen filter). */
+html[data-style~="office"] .district-borders { filter: url(#office-marker); }
+html[data-style~="office"] .dborder { stroke-opacity: 0.88; filter: none; }
+html[data-style~="office"] .dborder.focused { filter: drop-shadow(0 0 4px currentColor); }
+
+/* ---------- Mission: a clipboard ---------- */
+html[data-style~="office"] .command {
+  position: relative;
+  border: 9px solid #9a7046;
+  border-top-width: 20px;
+  border-radius: 9px;
+  box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.15), 0 6px 12px rgba(0, 0, 0, 0.4);
+  background-clip: padding-box;
+  margin-bottom: 0.7rem;
+}
+html[data-style~="office"] .command::before {
+  /* the metal clip */
+  content: "";
+  position: absolute;
+  top: -22px;
+  left: 50%;
+  width: 110px;
+  height: 22px;
+  transform: translateX(-50%);
+  border-radius: 6px 6px 3px 3px;
+  background: linear-gradient(180deg, #f4f4f2, #b9bcc0 45%, #8d9196 55%, #d9dbde);
+  box-shadow: 0 2px 3px rgba(0, 0, 0, 0.4), inset 0 1px 0 #fff;
+}
+html[data-style~="office"] .mission .mission-intro,
+html[data-style~="office"] .mission > p { font-family: var(--typed); }
+html[data-style~="office"] .mission .checklist li {
+  background: transparent;
+  border-color: rgba(90, 70, 40, 0.3);
+}
+html[data-style~="office"] .mission .check { border-radius: 2px; }
+/* The seat count reads like a desk calculator. */
+html[data-style~="office"] .command .s-value strong {
+  font-family: var(--typed);
+  background: #9fb08f;
+  color: #1c2414;
+  padding: 0 0.3rem;
+  border-radius: 3px;
+  box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.45);
+}
+
+/* Hold election: a rubber stamp. */
+html[data-style~="office"] #submit {
+  font-family: var(--stamp);
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--ink-red);
+  background: transparent;
+  border: 3px double var(--ink-red);
+  border-radius: 6px;
+  box-shadow: none;
+  transform: rotate(-2deg);
+  transition: transform 0.12s, background 0.12s;
+}
+html[data-style~="office"] #submit:hover:not(:disabled) { background: rgba(179, 49, 43, 0.08); transform: rotate(-2deg) scale(1.04); }
+html[data-style~="office"] #submit:active:not(:disabled) { transform: rotate(-2deg) scale(0.96); }
+html[data-style~="office"] #submit:disabled { opacity: 0.45; }
+
+/* ---------- Legend and stress test: paper slips ---------- */
+html[data-style~="office"] .legend {
+  margin-top: 0.55rem;
+  padding: 0.3rem 0.6rem;
+  border-radius: 2px;
+  box-shadow: var(--shadow);
+}
+html[data-style~="office"] .uncertainty-bar { border-radius: 2px; box-shadow: var(--shadow); padding: 0.45rem 0.7rem; }
+
+/* ---------- Tutorial: a sticky note ---------- */
+html[data-style~="office"] .lesson {
+  background: #fbe98a;
+  background-image: var(--paper-grain);
+  color: #3a3214;
+  border: none;
+  border-radius: 1px;
+  box-shadow: 0 8px 12px -6px rgba(0, 0, 0, 0.5);
+  transform: rotate(-0.4deg);
+}
+html[data-style~="office"] .lesson h2 { font-family: var(--hand); font-size: 1.45rem; font-weight: 700; letter-spacing: 0; }
+html[data-style~="office"] .lesson-label { font-family: var(--stamp); color: var(--ink-red); }
+
+/* ---------- Campaign: a typed briefing, events as telegrams ---------- */
+html[data-style~="office"] .campaign {
+  border: none;
+  border-radius: 2px;
+  box-shadow: var(--shadow);
+}
+html[data-style~="office"] .campaign h2 { text-transform: uppercase; letter-spacing: 0.08em; }
+html[data-style~="office"] .event-card {
+  background: #f5ecc9;
+  background-image: var(--paper-grain);
+  border: none;
+  border-top: 2px dashed rgba(90, 70, 40, 0.4);
+  border-radius: 0;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.18);
+  font-family: var(--typed);
+}
+html[data-style~="office"] .event-card h3 { font-family: var(--stamp); text-transform: uppercase; letter-spacing: 0.04em; }
+html[data-style~="office"] .event-card .event-year { font-family: var(--stamp); color: var(--ink-red); letter-spacing: 0.1em; }
+html[data-style~="office"] .event-card.court-card { border-top-color: var(--ink-red); }
+html[data-style~="office"] .choice { background: var(--surface); border-color: rgba(90, 70, 40, 0.3); font-family: system-ui, sans-serif; }
+html[data-style~="office"] .tl-year,
+html[data-style~="office"] .campaign .timeline button { font-family: var(--typed); }
+
+/* ---------- Sidebar: a legal pad and a manila folder ---------- */
+html[data-style~="office"] .sidebar .card:first-child {
+  position: relative;
+  background-color: #fbf3b9;
+  background-image:
+    linear-gradient(90deg, transparent 26px, rgba(200, 60, 60, 0.45) 26px, rgba(200, 60, 60, 0.45) 28px, transparent 28px),
+    repeating-linear-gradient(180deg, transparent 0 25px, rgba(80, 120, 190, 0.28) 25px 26px);
+  background-position: 0 0, 0 52px;
+  color: var(--text);
+  border: none;
+  border-top: 16px solid #8e2e25;
+  border-radius: 3px 3px 2px 2px;
+  box-shadow: 0 2px 2px rgba(0, 0, 0, 0.3), 0 12px 20px rgba(0, 0, 0, 0.35);
+}
+html[data-style~="office"] .sidebar .card:first-child h2 { padding-left: 1.6rem; }
+html[data-style~="office"] .sidebar .card:first-child .hint { font-family: var(--hand); font-size: 1.05rem; color: #4a4a6a; }
+html[data-style~="office"] .district-head { font-family: var(--typed); padding-left: 1.6rem; }
+/* Each district is an index card with a coloured tab. */
+html[data-style~="office"] .district-row {
+  background: #fffdf6;
+  border: none;
+  border-radius: 2px;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.25);
+  margin-left: 1.4rem;
+  width: calc(100% - 1.4rem);
+  transition: transform 0.12s, box-shadow 0.12s;
+}
+html[data-style~="office"] .district-row:hover { transform: translateX(-2px); }
+html[data-style~="office"] .district-row.active {
+  background: #fffdf6;
+  box-shadow: 0 6px 12px rgba(0, 0, 0, 0.3), inset 4px 0 0 var(--accent);
+  transform: translateX(-6px) rotate(-0.4deg);
+}
+html[data-style~="office"] .district-row .v-main { font-family: var(--typed); }
+html[data-style~="office"] .swatch { border-radius: 3px 0 0 3px; box-shadow: none; }
+html[data-style~="office"] .tool-row { margin-left: 1.4rem; }
+html[data-style~="office"] .tool-btn { background: #fffdf6; box-shadow: 0 1px 2px rgba(0, 0, 0, 0.25); }
+html[data-style~="office"] .tool-btn.active { box-shadow: 0 1px 2px rgba(0, 0, 0, 0.25), inset 0 0 0 2px var(--accent); }
+
+html[data-style~="office"] .sidebar details.card {
+  position: relative;
+  margin-top: 1.1rem;
+  background: #e5c98d;
+  background-image: var(--paper-grain);
+  color: #3a2c16;
+  border: none;
+  border-radius: 0 6px 6px 6px;
+  box-shadow: 0 8px 14px rgba(0, 0, 0, 0.35);
+}
+html[data-style~="office"] .sidebar details.card::before {
+  /* the folder tab */
+  content: "";
+  position: absolute;
+  top: -14px;
+  left: 0;
+  width: 42%;
+  height: 15px;
+  background: #e5c98d;
+  border-radius: 6px 6px 0 0;
+}
+html[data-style~="office"] .sidebar details.card summary { text-transform: uppercase; letter-spacing: 0.08em; }
+
+/* ---------- Results: a typed memo ---------- */
+html[data-style~="office"] dialog {
+  border-radius: 2px;
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55);
+  padding-top: 0;
+}
+html[data-style~="office"] dialog::backdrop { background: rgba(25, 14, 5, 0.55); }
+html[data-style~="office"] #result-body::before {
+  content: "MEMORANDUM";
+  display: block;
+  font-family: var(--stamp);
+  font-size: 1.5rem;
+  letter-spacing: 0.3em;
+  text-align: center;
+  padding: 1rem 0 0.4rem;
+  margin-bottom: 0.8rem;
+  border-bottom: 3px double rgba(60, 45, 25, 0.6);
+}
+html[data-style~="office"] #result-body { position: relative; }
+html[data-style~="office"] #result-body > p,
+html[data-style~="office"] .results-table { font-family: var(--typed); }
+html[data-style~="office"] .results-table th { font-family: var(--stamp); font-weight: 400; }
+
+/* The rubber stamp (office.js adds it when an election is decided). */
+html[data-style~="office"] .office-stamp {
+  position: absolute;
+  top: 3.2rem;
+  right: 0.4rem;
+  z-index: 5;
+  padding: 0.2rem 0.7rem;
+  font-family: var(--stamp);
+  font-size: 1.9rem;
+  letter-spacing: 0.12em;
+  color: var(--stamp-ink, var(--ink-red));
+  border: 4px solid currentColor;
+  border-radius: 8px;
+  transform: rotate(-12deg);
+  opacity: 0.82;
+  mix-blend-mode: multiply;
+  pointer-events: none;
+  -webkit-mask-image: var(--paper-grain), linear-gradient(#000, #000);
+  animation: office-stamp 0.32s cubic-bezier(0.2, 1.6, 0.4, 1) both;
+}
+html[data-style~="office"] .office-stamp.won { --stamp-ink: #24569c; }
+@keyframes office-stamp {
+  0% { opacity: 0; transform: rotate(-12deg) scale(2.4); }
+  70% { opacity: 0.9; transform: rotate(-12deg) scale(0.94); }
+  100% { opacity: 0.82; transform: rotate(-12deg) scale(1); }
+}
+
+/* Memos and telegrams slide onto the desk. */
+html[data-style~="office"] dialog[open] { animation: office-slide 0.35s ease-out; }
+html[data-style~="office"] .event-card { animation: office-slide 0.35s ease-out; }
+@keyframes office-slide { from { opacity: 0; transform: translateY(14px) rotate(1.2deg); } to { opacity: 1; transform: none; } }
+
+/* ---------- Props on the desk (office.js draws them) ---------- */
+html[data-style~="office"] #desk-props {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  overflow: hidden;
+}
+html[data-style~="office"] #desk-props svg { position: absolute; filter: drop-shadow(4px 8px 6px rgba(0, 0, 0, 0.45)); }
+html[data-style~="office"] #desk-props .prop-ring { filter: none; }
+@media (max-width: 900px) {
+  html[data-style~="office"] #desk-props { display: none; }
+}
+
+/* ---------- Start screen: the closed folder on the desk ---------- */
+html[data-style~="office"] .start-screen {
+  background-color: var(--desk);
+  background-image:
+    radial-gradient(ellipse 70% 60% at 30% 20%, var(--lamp), transparent 70%),
+    radial-gradient(ellipse 120% 90% at 50% 40%, transparent 55%, var(--desk-shade)),
+    var(--wood-grain);
+}
+html[data-style~="office"] .start-bg { display: none; }
+html[data-style~="office"] .start-logo {
+  position: relative;
+  align-self: center;
+  padding: 1rem 1.6rem 1.1rem;
+  background: #e5c98d;
+  background-image: var(--paper-grain);
+  border-radius: 4px;
+  box-shadow: 0 12px 22px rgba(0, 0, 0, 0.45);
+  color: #3a2c16;
+}
+html[data-style~="office"] .start-logo::after {
+  content: "CONFIDENTIAL";
+  position: absolute;
+  right: -1.4rem;
+  bottom: -0.9rem;
+  font-family: var(--stamp);
+  font-size: 1.05rem;
+  letter-spacing: 0.18em;
+  color: var(--ink-red);
+  border: 3px solid currentColor;
+  border-radius: 5px;
+  padding: 0.05rem 0.5rem;
+  transform: rotate(-8deg);
+  background: rgba(229, 201, 141, 0.6);
+  opacity: 0.9;
+}
+html[data-style~="office"] .wordmark { font-family: var(--stamp); font-weight: 400; letter-spacing: 0.14em; color: #2b2112; }
+html[data-style~="office"] .tagline { font-family: var(--hand); font-size: 1.35rem; color: #5a4526; }
+html[data-style~="office"] .start-card {
+  background-color: var(--surface);
+  background-image: var(--paper-grain);
+  border-radius: 2px;
+  box-shadow: 0 14px 24px rgba(0, 0, 0, 0.45);
+}
+html[data-style~="office"] .start-how { transform: rotate(-0.8deg); }
+html[data-style~="office"] .start-choose { transform: rotate(0.6deg); }
+html[data-style~="office"] .start-how ol { font-family: var(--typed); }
+html[data-style~="office"] .start-goal { font-family: var(--hand); font-size: 1.3rem; background: transparent; border-left-color: var(--ink-red); }
+html[data-style~="office"] .start-legend {
+  background-color: var(--surface);
+  background-image: var(--paper-grain);
+  color: var(--text);
+  border-radius: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html[data-style~="office"] .office-stamp,
+  html[data-style~="office"] dialog[open],
+  html[data-style~="office"] .event-card { animation: none; }
+}
+
+/* Keep the map below the typed title block on desktop, where the map
+   scroller is absolutely positioned and ignores the sheet's padding. */
+@media (min-width: 901px) {
+  html[data-style~="office"] .board-scroll { top: 1.9rem; }
+}
