@@ -22,7 +22,7 @@ const Sound = (() => {
   const MUTE_KEY = 'gerrymander.muted';
   const SFX_VOLUME = 0.22;
   const AMBIENT_VOLUME = 0.07;
-  const MUSIC_VOLUME = 0.09;
+  const MUSIC_VOLUME = 0.12;
   const VOL_KEYS = { music: 'gerrymander.musicVolume', sfx: 'gerrymander.sfxVolume' };
   const TEMPO = { normal: 60, legal: 80 }; // pulse beats per minute
   const CHORDS = [ // a slow progression of low chords (Hz)
