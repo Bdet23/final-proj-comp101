@@ -28,6 +28,7 @@ function initStartScreen() {
   startEls.modes = document.querySelectorAll('[data-start-mode]');
   startEls.menu = document.querySelector('#menu-btn');
   startEls.mute = document.querySelector('#mute-btn');
+  initVolumePanel();
 
   startEls.size.innerHTML = els.size.innerHTML; // same options as the header's Map menu
   drawStartBackground();
@@ -74,6 +75,40 @@ function renderMuteButton() {
   startEls.mute.innerHTML = icon(m ? 'mute' : 'sound');
   startEls.mute.setAttribute('aria-label', m ? 'Sound off' : 'Sound on');
   startEls.mute.title = m ? 'Turn sound on' : 'Mute all sound';
+}
+
+// Volume: a small panel under the header button with Music and Effects sliders.
+function initVolumePanel() {
+  const btn = document.querySelector('#volume-btn');
+  const panel = document.querySelector('#volume-panel');
+  btn.innerHTML = icon('volume');
+  const setOpen = (open) => {
+    panel.hidden = !open;
+    btn.setAttribute('aria-expanded', String(open));
+  };
+  btn.addEventListener('click', (e) => {
+    e.stopPropagation();
+    setOpen(panel.hidden);
+  });
+  document.addEventListener('click', (e) => {
+    if (!panel.hidden && !e.target.closest('.volume-wrap')) setOpen(false);
+  });
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && !panel.hidden) { setOpen(false); btn.focus(); }
+  });
+  for (const kind of ['music', 'sfx']) {
+    const input = document.querySelector(`#${kind}-vol`);
+    const value = document.querySelector(`#${kind}-vol-value`);
+    const show = () => { value.textContent = `${input.value}%`; };
+    input.value = Math.round(Sound.getVolume(kind) * 100);
+    show();
+    input.addEventListener('input', () => {
+      Sound.setVolume(kind, input.value / 100);
+      show();
+    });
+    // Preview the effects level with a paint click.
+    if (kind === 'sfx') input.addEventListener('change', () => Sound.play('paint'));
+  }
 }
 
 function renderStartModes() {

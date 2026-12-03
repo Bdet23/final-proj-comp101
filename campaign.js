@@ -989,7 +989,7 @@ function campaignElection(c) {
 function showCampaignElection(r) {
   const c = game.campaign;
   const n = r.shares.length;
-  Sound.election(r.reached);
+  Sound.election(r.reached, true);
   const rows = r.shares.map((x, d) => `
     <tr>
       <td><span class="dot" style="background:${DISTRICT_COLORS[d]}"></span>District ${d + 1}</td>

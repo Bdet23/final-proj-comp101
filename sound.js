@@ -13,12 +13,17 @@
    - Fades out for an election and fades back in when the results close.
    - Mute silences everything at once; a muted game never starts the loop
      until the player unmutes.
+   - When music.js registers (MUSIC_ON), a generated jazz trio replaces the
+     pad and pulse, and the effects follow its harmony. Music and effects
+     have their own volume sliders, remembered between visits.
    ========================================================================== */
 
 const Sound = (() => {
   const MUTE_KEY = 'gerrymander.muted';
   const SFX_VOLUME = 0.22;
   const AMBIENT_VOLUME = 0.07;
+  const MUSIC_VOLUME = 0.09;
+  const VOL_KEYS = { music: 'gerrymander.musicVolume', sfx: 'gerrymander.sfxVolume' };
   const TEMPO = { normal: 60, legal: 80 }; // pulse beats per minute
   const CHORDS = [ // a slow progression of low chords (Hz)
     [110.0, 164.81, 220.0, 277.18],
@@ -34,6 +39,14 @@ const Sound = (() => {
   let noiseBuffer = null;
   let muted = false;
   try { muted = window.localStorage.getItem(MUTE_KEY) === '1'; } catch (e) { /* storage is optional */ }
+  const volume = { music: 0.8, sfx: 1 };
+  for (const k of Object.keys(volume)) {
+    try {
+      const v = parseFloat(window.localStorage.getItem(VOL_KEYS[k]));
+      if (Number.isFinite(v)) volume[k] = Math.max(0, Math.min(1, v));
+    } catch (e) { /* optional */ }
+  }
+  let music = null; // set by music.js
 
   let ambientWanted = false; // the player has started playing
   let scheduler = null;
@@ -56,7 +69,7 @@ const Sound = (() => {
     master.gain.value = muted ? 0 : 1;
     master.connect(ctx.destination);
     sfxBus = ctx.createGain();
-    sfxBus.gain.value = SFX_VOLUME;
+    sfxBus.gain.value = SFX_VOLUME * volume.sfx;
     sfxBus.connect(master);
     ambientBus = ctx.createGain();
     ambientBus.gain.value = 0;
@@ -64,6 +77,7 @@ const Sound = (() => {
     noiseBuffer = ctx.createBuffer(1, ctx.sampleRate, ctx.sampleRate);
     const data = noiseBuffer.getChannelData(0);
     for (let i = 0; i < data.length; i++) data[i] = Math.random() * 2 - 1;
+    if (music) music.init({ ctx, bus: ambientBus, noise: noiseBuffer });
     return true;
   }
 
@@ -98,10 +112,24 @@ const Sound = (() => {
     src.stop(t0 + dur + 0.02);
   }
 
+  const bandPlaying = () => !!(music && scheduler && level > 0);
   const effects = {
-    paint: () => tone({ freq: 880, type: 'triangle', dur: 0.05, vol: 0.25 }),
-    erase: () => tone({ freq: 440, type: 'triangle', dur: 0.06, vol: 0.22 }),
+    // With the band playing, paint and erase play notes of the current chord.
+    paint: () => (bandPlaying()
+      ? tone({ freq: music.noteFor('paint'), type: 'triangle', dur: 0.14, vol: 0.22 })
+      : tone({ freq: 880, type: 'triangle', dur: 0.05, vol: 0.25 })),
+    erase: () => (bandPlaying()
+      ? tone({ freq: music.noteFor('erase'), type: 'triangle', dur: 0.12, vol: 0.18 })
+      : tone({ freq: 440, type: 'triangle', dur: 0.06, vol: 0.22 })),
     legal: () => {
+      if (bandPlaying()) {
+        // Two top notes of the current chord, landing on the next swung eighth.
+        const at = music.nextEighth(true) ?? ctx.currentTime;
+        const [a, b] = music.legalNotes();
+        tone({ freq: a, dur: 0.3, vol: 0.26, at });
+        tone({ freq: b, dur: 0.5, vol: 0.26, at: at + 0.11 });
+        return;
+      }
       tone({ freq: 660, dur: 0.14, vol: 0.3 });
       tone({ freq: 990, start: 0.1, dur: 0.25, vol: 0.3 });
     },
@@ -123,15 +151,18 @@ const Sound = (() => {
 
   function play(name, ...args) {
     if (muted || !ensure()) return;
+    if (music && name !== 'tick') music.dip(); // the band dips under each effect
     effects[name](...args);
   }
 
   // Results: the ambient loop fades out, a drum-roll, then a win or loss sting.
-  function election(won) {
+  // brass: campaign election nights add a brass stab to the sting.
+  function election(won, brass = false) {
     duck();
     if (muted || !ensure()) return;
     effects.drumroll();
-    if (won) effects.fanfare(1.05); else effects.fall(1.05);
+    if (music) music.sting(won, ctx.currentTime + 1.05, sfxBus, brass);
+    else if (won) effects.fanfare(1.05); else effects.fall(1.05);
   }
 
   // ---------- Ambient loop ----------
@@ -167,6 +198,7 @@ const Sound = (() => {
   }
 
   function schedule() {
+    if (music) { music.schedule(ctx.currentTime + 0.35); return; }
     const spb = 60 / (legal ? TEMPO.legal : TEMPO.normal);
     while (nextBeat < ctx.currentTime + 0.3) {
       playBeat(nextBeat, beat);
@@ -177,7 +209,7 @@ const Sound = (() => {
 
   function applyLevel(fade) {
     if (!ctx) return;
-    const target = ambientWanted && !muted ? AMBIENT_VOLUME * level : 0;
+    const target = ambientWanted && !muted ? (music ? MUSIC_VOLUME : AMBIENT_VOLUME) * level * volume.music : 0;
     const now = ctx.currentTime;
     ambientBus.gain.cancelScheduledValues(now);
     ambientBus.gain.setValueAtTime(ambientBus.gain.value, now);
@@ -187,6 +219,7 @@ const Sound = (() => {
   function runLoop() {
     if (scheduler || muted || !ensure()) return;
     nextBeat = ctx.currentTime + 0.1;
+    if (music) music.start(nextBeat);
     scheduler = setInterval(schedule, 100);
     schedule();
   }
@@ -196,9 +229,13 @@ const Sound = (() => {
     ambientWanted = true;
     if (muted) return;
     runLoop();
-    level = menuOpen ? 0.4 : 1;
+    level = menuLevel();
     applyLevel(2);
   }
+
+  // The start screen plays quieter: the old pad at 40%, the band (which also
+  // thins out to piano and bass) at 75%.
+  const menuLevel = () => (menuOpen ? (music ? 0.75 : 0.4) : 1);
 
   function duck() {
     ducked = true;
@@ -209,19 +246,38 @@ const Sound = (() => {
   function resume() {
     if (!ducked) return;
     ducked = false;
-    level = menuOpen ? 0.4 : 1;
+    level = menuLevel();
     applyLevel(2);
   }
 
   function setMenuOpen(open) {
     menuOpen = open;
+    if (music) music.setState({ menu: open });
     if (ducked) return;
-    level = open ? 0.4 : 1;
+    level = menuLevel();
     applyLevel(1);
   }
 
   function setLegal(v) {
     legal = !!v;
+    if (music) music.setState({ legal });
+  }
+
+  // Mood for the band: tense (minor progressions) and the campaign decade (key).
+  function setMood(mood) {
+    if (music) music.setState(mood);
+  }
+
+  function setVolume(kind, v) {
+    volume[kind] = Math.max(0, Math.min(1, v));
+    try { window.localStorage.setItem(VOL_KEYS[kind], String(volume[kind])); } catch (e) { /* optional */ }
+    if (!ctx) return;
+    if (kind === 'sfx') sfxBus.gain.setTargetAtTime(SFX_VOLUME * volume.sfx, ctx.currentTime, 0.03);
+    else applyLevel(0.15);
+  }
+
+  function useMusic(m) {
+    music = m;
   }
 
   function setMuted(m) {
@@ -235,9 +291,13 @@ const Sound = (() => {
   }
 
   return {
-    play, election, startAmbient, duck, resume, setMenuOpen, setLegal, setMuted,
+    play, election, startAmbient, duck, resume, setMenuOpen, setLegal, setMuted, setMood, setVolume, useMusic,
     isMuted: () => muted,
+    getVolume: (kind) => volume[kind],
+    hasMusic: () => !!music,
     // for tests
-    state: () => ({ ctx: ctx ? ctx.state : null, ambientWanted, looping: !!scheduler, level, muted, legal }),
+    state: () => ({ ctx: ctx ? ctx.state : null, ambientWanted, looping: !!scheduler, level, muted, legal, volume: { ...volume },
+      music: music ? music.state() : null }),
+    _debug: () => ({ ctx, master }),
   };
 })();

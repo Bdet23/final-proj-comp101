@@ -81,7 +81,8 @@ html[data-style="maproom"] .ico {
   vertical-align: -0.17em;
   flex: none;
 }
-html[data-style="maproom"] #mute-btn .ico { width: 1.2em; height: 1.2em; vertical-align: -0.25em; }
+html[data-style="maproom"] #mute-btn .ico,
+html[data-style="maproom"] #volume-btn .ico { width: 1.2em; height: 1.2em; vertical-align: -0.25em; }
 
 /* ---------- 3. Fewer borders, three button styles ---------- */
 html[data-style="maproom"] .topbar {

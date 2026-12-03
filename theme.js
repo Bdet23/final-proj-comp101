@@ -19,7 +19,7 @@ const THEME_OPPONENT_RGB = [180, 63, 54]; // muted red
 
 const ICON_EMOJI = {
   ballot: '🗳', court: '⚖', chain: '🔗', trend: '📈', dice: '🎲',
-  capital: '⚑', commission: '🏛', info: 'ⓘ', sound: '🔊', mute: '🔇',
+  capital: '⚑', commission: '🏛', info: 'ⓘ', sound: '🔊', mute: '🔇', volume: '🎚',
 };
 
 // 24×24 line icons drawn with currentColor, so they follow the text colour.
@@ -33,6 +33,7 @@ const ICON_PATHS = {
   commission: '<path d="M3 10l9-6 9 6z"/><path d="M5 10v8M9.5 10v8M14.5 10v8M19 10v8M3 21h18"/>',
   info: '<circle cx="12" cy="12" r="9"/><path d="M12 11v6"/><circle cx="12" cy="7.5" r="1" fill="currentColor"/>',
   sound: '<path d="M4 9h4l5-4v14l-5-4H4z"/><path d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/>',
+  volume: '<path d="M6 4v16M12 4v16M18 4v16"/><circle cx="6" cy="14" r="2.2" fill="currentColor"/><circle cx="12" cy="8" r="2.2" fill="currentColor"/><circle cx="18" cy="16" r="2.2" fill="currentColor"/>',
   mute: '<path d="M4 9h4l5-4v14l-5-4H4z"/><path d="M17 9l5 6M22 9l-5 6"/>',
 };
 
@@ -61,6 +62,6 @@ function icon(name) {
   document.head.append(font);
   const css = document.createElement('link');
   css.rel = 'stylesheet';
-  css.href = 'theme.css?v=24';
+  css.href = 'theme.css?v=25';
   document.head.append(css);
 })();

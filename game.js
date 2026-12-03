@@ -1980,6 +1980,13 @@ function render() {
   Sound.setLegal(legalNow.every(Boolean) && ui.assign.every((d) => d >= 0));
   ui.sim = game.realistic ? simulatePlan(game, ui.assign) : null;
   ui.cushions = game.realistic ? computeCushions(game, ui.assign) : null;
+  // Music: minor progressions while a complete Realistic map is below the 70% bar
+  // or the campaign faces a lawsuit; each campaign decade has its own key.
+  const camp = game.campaign;
+  Sound.setMood({
+    tense: !!(ui.sim && ui.assign.every((d) => d >= 0) && ui.sim.pTarget < PASS_PROBABILITY) || !!(camp && camp.event && camp.event.court),
+    key: camp ? camp.decade : 0,
+  });
   ui.scenario = game.realistic && (ui.swing !== 0 || ui.turnoutGap !== 0)
     ? districtTileIds(game, ui.assign).map((ids) => swungShare(game.tiles, ids, ui.swing, ui.turnoutGap))
     : null;

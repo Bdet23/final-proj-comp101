@@ -8,6 +8,8 @@ A normal visit opens a start screen with the title, the four core rules, a **Sta
 
 Sound is synthesized in the browser (`sound.js`, no audio files): clicks for painting and erasing, a chime when a district becomes legal, a buzz for an illegal map, a drum-roll and a fanfare or falling tone for results, ticks and a thud on the stress-test sliders, and a chime for campaign events. A quiet ambient loop starts on the first Start/Play click, keeps playing across maps, speeds up while the map is legal, drops to 40% on the start screen and fades out during elections. **Sound on/off** in the header is remembered between visits.
 
+**Music** (`music.js`) is a calm jazz trio generated live: an electric piano playing 7th and 9th chords, a walking bass, brushes and a vibraphone that improvises now and then, all swung at 76 BPM. Progressions are picked at random, so it never repeats exactly. The band follows the game: piano and bass alone on the start screen, the full trio while drawing, a ride cymbal and fuller chords once the map is legal, minor progressions when a complete Realistic map is under the 70% bar or a campaign faces a lawsuit, and a new key each campaign decade. Paint clicks play rising notes of the current chord, the legal chime lands on the beat, and elections end with a chord in the music's key (plus a brass stab on campaign election nights). The volume button next to Sound on/off has separate **Music** and **Effects** sliders, remembered between visits. To switch the music off and restore the original ambient loop, set `MUSIC_ON = false` in `music.js`.
+
 ## How to play
 
 - Each hex tile shows its **population** and the **expected vote share** for your candidate.
@@ -102,6 +104,7 @@ The game is plain HTML, CSS and JavaScript with no build step. Open `index.html`
 - `style.css` – styles (supports light and dark mode)
 - `game.js` – map generation, district rules and game interface
 - `campaign.js`, `start.js`, `sound.js` – campaign mode, start screen, synthesized sound
+- `music.js` – the generated jazz soundtrack
 - `theme.js`, `theme.css` – the "map room" visual style (paper-map colours, gold accent, slab headings, line icons, selected-district glow, animated results)
 
 ## Visual style
