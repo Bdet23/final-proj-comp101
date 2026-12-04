@@ -96,6 +96,8 @@ function initVolumePanel() {
   document.addEventListener('keydown', (e) => {
     if (e.key === 'Escape' && !panel.hidden) { setOpen(false); btn.focus(); }
   });
+  renderMusicCredit();
+  if (Sound.hasTracks()) Sound.onTrackChange(renderMusicCredit);
   for (const kind of ['music', 'sfx']) {
     const input = document.querySelector(`#${kind}-vol`);
     const value = document.querySelector(`#${kind}-vol-value`);
@@ -109,6 +111,23 @@ function initVolumePanel() {
     // Preview the effects level with a paint click.
     if (kind === 'sfx') input.addEventListener('change', () => Sound.play('paint'));
   }
+}
+
+// Credit for the recorded music (tracks.js): the start screen and the volume panel.
+function renderMusicCredit() {
+  const credit = document.querySelector('#start-credit');
+  const playing = document.querySelector('#now-playing');
+  const on = typeof MUSIC_CREDIT !== 'undefined' && Sound.hasTracks();
+  credit.hidden = !on;
+  playing.hidden = !on;
+  if (!on) return;
+  const by = `<a href="${MUSIC_CREDIT.artistUrl}" target="_blank" rel="noopener">${MUSIC_CREDIT.artist}</a>
+    from <a href="${MUSIC_CREDIT.sourceUrl}" target="_blank" rel="noopener">${MUSIC_CREDIT.source}</a>`;
+  credit.innerHTML = `<span class="start-sep">·</span> Music by ${by}`;
+  const t = Sound.nowPlaying();
+  playing.innerHTML = t
+    ? `<span class="np-label">Now playing</span> “${t.title}” by ${by}`
+    : `<span class="np-label">Music</span> by ${by}`;
 }
 
 function renderStartModes() {

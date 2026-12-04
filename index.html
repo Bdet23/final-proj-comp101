@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Gerrymander</title>
   <meta name="description" content="Draw district lines on a hex map so your candidate wins the most seats.">
-  <link rel="stylesheet" href="style.css?v=27">
+  <link rel="stylesheet" href="style.css?v=28">
 </head>
 <body>
   <header class="topbar">
@@ -42,6 +42,7 @@
           <label for="sfx-vol">Effects</label>
           <input type="range" id="sfx-vol" min="0" max="100" step="5">
           <span id="sfx-vol-value" class="vol-value"></span>
+          <p id="now-playing" class="now-playing" hidden></p>
         </div>
       </span>
     </nav>
@@ -102,6 +103,7 @@
         <span>Inner hex size = population</span>
         <span class="start-sep">·</span>
         <span>Keys: <kbd>1</kbd>–<kbd>8</kbd> district, <kbd>E</kbd> eraser, <kbd>V</kbd> colours, <kbd>L</kbd> labels</span>
+        <span id="start-credit" class="start-credit" hidden></span>
       </div>
     </div>
   </section>
@@ -219,13 +221,14 @@
     <div class="dialog-actions" id="result-actions"></div>
   </dialog>
 
-  <script src="states.js?v=27"></script>
-  <script src="sound.js?v=27"></script>
-  <script src="music.js?v=27"></script>
-  <script src="game.js?v=27"></script>
-  <script src="theme.js?v=27"></script>
-  <script src="campaign.js?v=27"></script>
-  <script src="start.js?v=27"></script>
-  <script src="office.js?v=27"></script>
+  <script src="states.js?v=28"></script>
+  <script src="sound.js?v=28"></script>
+  <script src="music.js?v=28"></script>
+  <script src="tracks.js?v=28"></script>
+  <script src="game.js?v=28"></script>
+  <script src="theme.js?v=28"></script>
+  <script src="campaign.js?v=28"></script>
+  <script src="start.js?v=28"></script>
+  <script src="office.js?v=28"></script>
 </body>
 </html>

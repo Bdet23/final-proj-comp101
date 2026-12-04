@@ -1019,6 +1019,7 @@ body.start-open { overflow: hidden; }
   gap: 0.5rem 0.6rem;
   padding: 0.7rem 0.85rem;
   background: var(--surface);
+  color: var(--text);
   border: 1px solid var(--border);
   border-radius: 10px;
   box-shadow: 0 8px 24px rgba(0, 0, 0, 0.18);
@@ -1045,3 +1046,19 @@ body.start-open { overflow: hidden; }
 }
 .city-label circle { fill: var(--text); }
 #cities-toggle[aria-pressed="true"] { border-color: var(--accent); color: var(--accent); font-weight: 650; }
+
+/* ---------- Music credit ---------- */
+.now-playing {
+  grid-column: 1 / -1;
+  margin: 0.2rem 0 0;
+  padding-top: 0.45rem;
+  border-top: 1px solid var(--border);
+  font-size: 0.8rem;
+  color: var(--muted);
+  white-space: normal;
+  max-width: 260px;
+  line-height: 1.35;
+}
+.now-playing[hidden], .start-credit[hidden] { display: none; }
+.np-label { display: block; font-size: 0.7rem; text-transform: uppercase; letter-spacing: 0.06em; }
+.now-playing a, .start-credit a { color: inherit; }

@@ -23,6 +23,8 @@ const Sound = (() => {
   const SFX_VOLUME = 0.22;
   const AMBIENT_VOLUME = 0.07;
   const MUSIC_VOLUME = 0.12;
+  const TRACK_VOLUME = 0.12; // recorded tracks (tracks.js), normalized to -16 LUFS
+  const TRACK_FADE = 3;      // seconds of crossfade between recorded tracks
   const VOL_KEYS = { music: 'gerrymander.musicVolume', sfx: 'gerrymander.sfxVolume' };
   const TEMPO = { normal: 60, legal: 80 }; // pulse beats per minute
   const CHORDS = [ // a slow progression of low chords (Hz)
@@ -47,6 +49,12 @@ const Sound = (() => {
     } catch (e) { /* optional */ }
   }
   let music = null; // set by music.js
+  let tracks = null; // set by tracks.js: recorded music, replaces the generated band
+  let trackOrder = [];
+  let trackPos = 0;
+  let nowPlaying = null;
+  let trackFailures = 0;
+  const trackListeners = [];
 
   let ambientWanted = false; // the player has started playing
   let scheduler = null;
@@ -78,6 +86,7 @@ const Sound = (() => {
     const data = noiseBuffer.getChannelData(0);
     for (let i = 0; i < data.length; i++) data[i] = Math.random() * 2 - 1;
     if (music) music.init({ ctx, bus: ambientBus, noise: noiseBuffer });
+    // (recorded tracks are created on demand in playTrack)
     return true;
   }
 
@@ -225,15 +234,71 @@ const Sound = (() => {
 
   function applyLevel(fade) {
     if (!ctx) return;
-    const target = ambientWanted && !muted ? (music ? MUSIC_VOLUME : AMBIENT_VOLUME) * level * volume.music : 0;
+    const base = tracks ? TRACK_VOLUME : music ? MUSIC_VOLUME : AMBIENT_VOLUME;
+    const target = ambientWanted && !muted ? base * level * volume.music : 0;
     const now = ctx.currentTime;
     ambientBus.gain.cancelScheduledValues(now);
     ambientBus.gain.setValueAtTime(ambientBus.gain.value, now);
     ambientBus.gain.linearRampToValueAtTime(target, now + fade);
   }
 
+  // ---------- Recorded tracks: a shuffled playlist with crossfades ----------
+  function nextTrackIndex() {
+    if (trackPos >= trackOrder.length) {
+      const last = trackOrder[trackOrder.length - 1];
+      trackOrder = tracks.map((_, i) => i);
+      for (let i = trackOrder.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [trackOrder[i], trackOrder[j]] = [trackOrder[j], trackOrder[i]];
+      }
+      if (trackOrder.length > 1 && trackOrder[0] === last) [trackOrder[0], trackOrder[1]] = [trackOrder[1], trackOrder[0]];
+      trackPos = 0;
+    }
+    return trackOrder[trackPos++];
+  }
+
+  function playTrack() {
+    const track = tracks[nextTrackIndex()];
+    const el = new Audio(track.file);
+    el.preload = 'auto';
+    const src = ctx.createMediaElementSource(el);
+    const g = ctx.createGain();
+    g.gain.value = 0.0001;
+    src.connect(g).connect(ambientBus);
+    const p = { el, g, track, fading: false };
+    nowPlaying = p;
+    trackListeners.forEach((f) => f(track));
+    const fadeIn = () => {
+      const now = ctx.currentTime;
+      g.gain.cancelScheduledValues(now);
+      g.gain.setValueAtTime(0.0001, now);
+      g.gain.exponentialRampToValueAtTime(1, now + TRACK_FADE);
+    };
+    if (!muted) el.play().then(fadeIn).catch(() => {});
+    el.addEventListener('playing', () => { trackFailures = 0; }, { once: true });
+    el.addEventListener('timeupdate', () => {
+      // Start the next track as this one fades out.
+      if (p.fading || !el.duration || el.duration - el.currentTime > TRACK_FADE) return;
+      p.fading = true;
+      g.gain.setTargetAtTime(0.0001, ctx.currentTime, TRACK_FADE / 4);
+      if (nowPlaying === p) playTrack();
+    });
+    const cleanup = () => { src.disconnect(); g.disconnect(); };
+    el.addEventListener('ended', cleanup);
+    el.addEventListener('error', () => {
+      cleanup();
+      // A missing or unplayable file: try the next one (but stop after a full round of failures).
+      if (nowPlaying === p && ++trackFailures < tracks.length) playTrack();
+    });
+  }
+
   function runLoop() {
     if (scheduler || muted || !ensure()) return;
+    if (tracks) {
+      scheduler = 'tracks';
+      playTrack();
+      return;
+    }
     nextBeat = ctx.currentTime + 0.1;
     if (music) music.start(nextBeat);
     scheduler = setInterval(schedule, 100);
@@ -251,7 +316,7 @@ const Sound = (() => {
 
   // The start screen plays quieter: the old pad at 40%, the band (which also
   // thins out to piano and bass) at 75%.
-  const menuLevel = () => (menuOpen ? (music ? 0.75 : 0.4) : 1);
+  const menuLevel = () => (menuOpen ? (music || tracks ? 0.75 : 0.4) : 1);
 
   function duck() {
     ducked = true;
@@ -296,10 +361,22 @@ const Sound = (() => {
     music = m;
   }
 
+  // Recorded music replaces the generated band (and the effects go back to
+  // their own pitches, since the tracks' chords are unknown).
+  function useTracks(list) {
+    tracks = list && list.length ? list : null;
+    if (tracks) music = null;
+  }
+
   function setMuted(m) {
     muted = !!m;
     try { window.localStorage.setItem(MUTE_KEY, muted ? '1' : '0'); } catch (e) { /* optional */ }
     if (ctx) master.gain.setTargetAtTime(muted ? 0 : 1, ctx.currentTime, 0.02);
+    // Recorded tracks pause while muted, so they don't stream unheard.
+    if (nowPlaying) {
+      if (muted) nowPlaying.el.pause();
+      else nowPlaying.el.play().then(() => nowPlaying.g.gain.setTargetAtTime(1, ctx.currentTime, 0.3)).catch(() => {});
+    }
     if (!muted && ambientWanted) {
       runLoop();
       applyLevel(1);
@@ -311,9 +388,13 @@ const Sound = (() => {
     isMuted: () => muted,
     getVolume: (kind) => volume[kind],
     hasMusic: () => !!music,
+    useTracks,
+    hasTracks: () => !!tracks,
+    nowPlaying: () => (nowPlaying ? nowPlaying.track : null),
+    onTrackChange: (f) => trackListeners.push(f),
     // for tests
     state: () => ({ ctx: ctx ? ctx.state : null, ambientWanted, looping: !!scheduler, level, muted, legal, volume: { ...volume },
       music: music ? music.state() : null }),
-    _debug: () => ({ ctx, master }),
+    _debug: () => ({ ctx, master, track: nowPlaying }),
   };
 })();

@@ -8,7 +8,11 @@ A normal visit opens a start screen with the title, the four core rules, a **Sta
 
 Sound is synthesized in the browser (`sound.js`, no audio files): clicks for painting and erasing, a chime when a district becomes legal, a buzz for an illegal map, a drum-roll and a fanfare or falling tone for results, ticks and a thud on the stress-test sliders, and a chime for campaign events. A quiet ambient loop starts on the first Start/Play click, keeps playing across maps, speeds up while the map is legal, drops to 40% on the start screen and fades out during elections. **Sound on/off** in the header is remembered between visits.
 
-**Music** (`music.js`) is a calm jazz combo generated live: a ride cymbal with the hi-hat on 2 and 4, a plucked walking bass, electric-piano chord stabs and an improvised electric-piano lead line, all swung at 96 BPM. Progressions are picked at random, so it never repeats exactly. The band follows the game: piano and bass alone on the start screen, the full combo while drawing, fuller chords and a busier lead once the map is legal, minor progressions when a complete Realistic map is under the 70% bar or a campaign faces a lawsuit, and a new key each campaign decade. Paint clicks play rising notes of the current chord, the legal chime lands on the beat, and elections end with a chord in the music's key (plus a brass stab on campaign election nights). The volume button next to Sound on/off has separate **Music** and **Effects** sliders, remembered between visits. To switch the music off and restore the original ambient loop, set `MUSIC_ON = false` in `music.js`.
+**Music.** The soundtrack is five jazz tracks by **Alex Morgan** from [Pixabay](https://pixabay.com/) ("Smooth Jazz Lounge – Relaxing Evening", "Jazz Rainy Night", "Jazz Study", "Jazz Midnight Club" and "Jazz Restaurant"), played as a shuffled playlist with crossfades (`tracks.js`, files in `audio/`). The files are re-encoded to 128 kbps and normalized to the same loudness. The music fades for elections, plays quieter on the start screen and pauses while muted. The current track and the credit are shown in the volume panel, and the credit is on the start screen.
+
+*Licence:* the tracks are used under the [Pixabay Content License](https://pixabay.com/service/license-summary/), which allows free use without attribution (credit is given anyway). They are **not** covered by this repository's licence and may not be redistributed on their own.
+
+**Generated music** (`music.js`, used when `MUSIC_TRACKS_ON = false` in `tracks.js`) is a calm jazz combo generated live: a ride cymbal with the hi-hat on 2 and 4, a plucked walking bass, electric-piano chord stabs and an improvised electric-piano lead line, all swung at 96 BPM. It follows the game (sparser on the start screen, fuller once the map is legal, minor chords under pressure, a new key each campaign decade), and with it the paint clicks, legal chime and election stings play in the music's key.
 
 ## How to play
 
@@ -105,7 +109,8 @@ The game is plain HTML, CSS and JavaScript with no build step. Open `index.html`
 - `style.css` – styles (supports light and dark mode)
 - `game.js` – map generation, district rules and game interface
 - `campaign.js`, `start.js`, `sound.js` – campaign mode, start screen, synthesized sound
-- `music.js` – the generated jazz soundtrack
+- `tracks.js`, `audio/` – the recorded soundtrack (Alex Morgan, Pixabay)
+- `music.js` – the generated jazz soundtrack (fallback)
 - `office.css`, `office.js` – the "office" visual style
 - `theme.js`, `theme.css` – the style switch and the "map room" visual style (paper-map colours, gold accent, slab headings, line icons, selected-district glow, animated results)
 
