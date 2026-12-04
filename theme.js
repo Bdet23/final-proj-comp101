@@ -69,12 +69,12 @@ function icon(name) {
   document.head.append(font);
   const css = document.createElement('link');
   css.rel = 'stylesheet';
-  css.href = 'theme.css?v=26';
+  css.href = 'theme.css?v=27';
   document.head.append(css);
   if (office) {
     const oc = document.createElement('link');
     oc.rel = 'stylesheet';
-    oc.href = 'office.css?v=26';
+    oc.href = 'office.css?v=27';
     document.head.append(oc);
   }
 })();

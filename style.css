@@ -1028,3 +1028,20 @@ body.start-open { overflow: hidden; }
 .volume-panel[hidden] { display: none; }
 .volume-panel input { width: 100%; accent-color: var(--accent); }
 .vol-value { color: var(--muted); font-variant-numeric: tabular-nums; text-align: right; }
+
+/* ---------- City names on real-state maps ---------- */
+.city-labels { pointer-events: none; }
+.city-label rect {
+  fill: var(--surface);
+  fill-opacity: 0.92;
+  stroke: var(--text);
+  stroke-opacity: 0.35;
+  stroke-width: 1px;
+}
+.city-label text {
+  font-weight: 700;
+  text-anchor: middle;
+  fill: var(--text);
+}
+.city-label circle { fill: var(--text); }
+#cities-toggle[aria-pressed="true"] { border-color: var(--accent); color: var(--accent); font-weight: 650; }

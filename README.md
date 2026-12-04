@@ -47,6 +47,7 @@ Choose a state under **Real states (2020 data)** in the Map menu, then **Play as
 - Each hex is a county, or an equal share of a large county, with the county's real population and its 2020 two-party presidential vote share. Hexes are placed near each county's real location, so cities and regions sit where they belong.
 - The seat target for each side is the smallest number of seats (at least a majority) that no more than 10% of random legal plans reach. Realistic mode has its own target, one the game's solver can win with at least a 75% chance.
 - The mission and results show the real delegation elected in 2022 for comparison.
+- Major cities are labelled on the map (8–9 per state, placed on their county's hexes; the tooltip names them too). The **Cities** button next to the tile-number toggle hides or shows them, and the choice is remembered.
 
 Data sources:
 

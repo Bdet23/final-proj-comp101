@@ -1191,6 +1191,57 @@ const REAL_STATES = typeof STATE_DATA !== 'undefined' ? STATE_DATA : [];
 const PARTY_KEY = 'gerrymander.party';
 const findState = (code) => REAL_STATES.find((s) => s.code === code);
 
+// Major cities on the real-state maps: [city, county]. Each label sits on its
+// county's hexes, and the list is in order of importance: when two labels
+// would overlap, the later one moves to another hex of its county or is left off.
+const STATE_CITIES = {
+  WI: [['Milwaukee', 'Milwaukee'], ['Madison', 'Dane'], ['Green Bay', 'Brown'], ['Kenosha', 'Kenosha'],
+    ['Eau Claire', 'Eau Claire'], ['La Crosse', 'La Crosse'], ['Wausau', 'Marathon'], ['Oshkosh', 'Winnebago']],
+  NC: [['Charlotte', 'Mecklenburg'], ['Raleigh', 'Wake'], ['Greensboro', 'Guilford'], ['Durham', 'Durham'],
+    ['Winston-Salem', 'Forsyth'], ['Fayetteville', 'Cumberland'], ['Wilmington', 'New Hanover'], ['Asheville', 'Buncombe']],
+  PA: [['Philadelphia', 'Philadelphia'], ['Pittsburgh', 'Allegheny'], ['Allentown', 'Lehigh'], ['Erie', 'Erie'],
+    ['Harrisburg', 'Dauphin'], ['Scranton', 'Lackawanna'], ['Lancaster', 'Lancaster'], ['State College', 'Centre'], ['Reading', 'Berks']],
+  MI: [['Detroit', 'Wayne'], ['Grand Rapids', 'Kent'], ['Lansing', 'Ingham'], ['Ann Arbor', 'Washtenaw'],
+    ['Flint', 'Genesee'], ['Kalamazoo', 'Kalamazoo'], ['Traverse City', 'Grand Traverse'], ['Marquette', 'Marquette']],
+  OH: [['Columbus', 'Franklin'], ['Cleveland', 'Cuyahoga'], ['Cincinnati', 'Hamilton'], ['Toledo', 'Lucas'],
+    ['Akron', 'Summit'], ['Dayton', 'Montgomery'], ['Youngstown', 'Mahoning'], ['Canton', 'Stark']],
+};
+const CITIES_KEY = 'gerrymander.cities';
+// City name tags, in map units (a hex is about 59 wide): sized like the tile
+// numbers so they stay readable when a large state is scaled to fit.
+const CITY_FONT = 15;
+const CITY_TAG_H = 21;
+const cityTagWidth = (city) => city.length * CITY_FONT * 0.6 + 22;
+
+// Where each city's label goes: the county hex nearest the county's centre,
+// unless that would overlap an earlier label. Also tags the county's tiles
+// with the city name for the tooltip.
+function placeCityLabels(tiles, code, cols) {
+  const boardW = PAD * 2 + SQRT3 * HEX * (cols + 0.5);
+  const placed = [];
+  const boxes = [];
+  for (const [city, county] of STATE_CITIES[code] || []) {
+    const own = tiles.filter((t) => t.county && t.county.name === `${county} County`);
+    if (!own.length) continue;
+    for (const t of own) t.city = city;
+    const cx = own.reduce((a, t) => a + t.x, 0) / own.length;
+    const cy = own.reduce((a, t) => a + t.y, 0) / own.length;
+    const w = cityTagWidth(city);
+    const h = CITY_TAG_H;
+    const spots = own
+      .slice()
+      .sort((a, b) => Math.hypot(a.x - cx, a.y - cy) - Math.hypot(b.x - cx, b.y - cy))
+      .flatMap((t) => [{ x: t.x, y: t.y - HEX * 0.52 }, { x: t.x, y: t.y + HEX * 0.98 }])
+      // keep the whole tag inside the map
+      .map((s) => ({ ...s, x: Math.min(boardW - w / 2 - 2, Math.max(w / 2 + 2, s.x)) }));
+    const spot = spots.find((s) => boxes.every((b) => Math.abs(b.x - s.x) * 2 >= b.w + w || Math.abs(b.y - s.y) * 2 >= b.h + h));
+    if (!spot) continue;
+    boxes.push({ ...spot, w, h });
+    placed.push({ city, ...spot });
+  }
+  return placed;
+}
+
 function buildStateMap(code, party, realistic) {
   const S = findState(code);
   const P = S.parties[party];
@@ -1202,6 +1253,7 @@ function buildStateMap(code, party, realistic) {
     t.county = S.counties[county];
     if (realistic) t.turnout = turnout / 100; // real 2020 turnout, Realistic mode only
   });
+  const cities = placeCityLabels(tiles, code, S.cols);
   const totalPop = tiles.reduce((a, t) => a + t.pop, 0);
   return {
     sizeKey: code,
@@ -1225,6 +1277,7 @@ function buildStateMap(code, party, realistic) {
     solution: (realistic ? P.robustSolution : P.solution).slice(),
     winFraction: realistic ? P.realisticFraction : P.winFraction,
     sampleCount: P.sampleCount,
+    cities,
   };
 }
 
@@ -1471,7 +1524,19 @@ function buildBoard() {
   els.defs = svgEl('defs');
   els.borderGroup = svgEl('g', { class: 'district-borders' });
   els.badges = svgEl('g', { class: 'badges' });
-  els.board.append(els.defs, gTiles, els.borderGroup, els.badges);
+  // City names (real states): above the district lines, below the result badges.
+  els.cityGroup = svgEl('g', { class: 'city-labels', 'aria-hidden': 'true' });
+  for (const c of game.cities || []) {
+    const w = cityTagWidth(c.city);
+    const g = svgEl('g', { class: 'city-label' });
+    const tag = svgEl('rect', { x: c.x - w / 2, y: c.y - CITY_TAG_H / 2, width: w, height: CITY_TAG_H, rx: 5 });
+    const dot = svgEl('circle', { cx: c.x - w / 2 + 8, cy: c.y, r: 2.8 });
+    const text = svgEl('text', { x: c.x + 3, y: c.y + CITY_FONT * 0.35, 'font-size': CITY_FONT });
+    text.textContent = c.city;
+    g.append(tag, dot, text);
+    els.cityGroup.append(g);
+  }
+  els.board.append(els.defs, gTiles, els.borderGroup, els.cityGroup, els.badges);
   if (ui.zoom !== 'auto') sizeBoard(false);
 }
 
@@ -1654,7 +1719,8 @@ function showTooltip(id, e) {
   else if (game.mode === 'binary') body = `${fmtInt(t.pop)} ${t.pop === 1 ? 'person' : 'people'}, all voting for ${who}`;
   else if (t.county) {
     const part = t.county.hexes > 1 ? ` (1 of ${t.county.hexes} hexes)` : '';
-    body = `${t.county.name}${part}<br>Population ${fmtInt(t.pop)}<br>${youName()} ${t.lean}% · ${oppName()} ${Math.round((100 - t.lean) * 10) / 10}%`;
+    const city = t.city ? ` · ${t.city}` : '';
+    body = `${t.county.name}${city}${part}<br>Population ${fmtInt(t.pop)}<br>${youName()} ${t.lean}% · ${oppName()} ${Math.round((100 - t.lean) * 10) / 10}%`;
   } else body = `Population ${fmtInt(t.pop)}<br>You ${t.lean}% · Opponent ${100 - t.lean}%`;
   if (game.turnout && game.mode === 'percent') {
     body += `<br>Turnout ${Math.round(t.turnout * 100)}% · ${fmtInt(votersOf(t))} votes`;
@@ -1941,6 +2007,9 @@ function renderControls() {
   }
   els.uncertaintyBar.hidden = !(game.realistic && (ui.stressOpen || stressTesting()));
   els.stressToggle.hidden = !game.realistic;
+  els.citiesToggle.hidden = !(game.cities && game.cities.length);
+  els.citiesToggle.setAttribute('aria-pressed', String(ui.cities));
+  if (els.cityGroup) els.cityGroup.style.display = ui.cities ? '' : 'none';
   els.uncertaintyInfo.hidden = !game.realistic;
   els.stressToggle.setAttribute('aria-expanded', String(!els.uncertaintyBar.hidden));
   els.stressToggle.textContent = els.uncertaintyBar.hidden ? 'Stress test ▾' : 'Stress test ▴';
@@ -2100,6 +2169,11 @@ function bindEvents() {
   // Keep the map sized to its space when the window or the panels above it change.
   if ('ResizeObserver' in window) new ResizeObserver(() => sizeBoard(true)).observe(els.boardScroll);
   else window.addEventListener('resize', () => sizeBoard(true));
+  els.citiesToggle.addEventListener('click', () => {
+    ui.cities = !ui.cities;
+    storageSet(CITIES_KEY, ui.cities ? '1' : '0');
+    render();
+  });
   els.stressToggle.addEventListener('click', () => {
     ui.stressOpen = els.uncertaintyBar.hidden;
     if (!ui.stressOpen) { ui.swing = 0; ui.turnoutGap = 0; }
@@ -2535,6 +2609,7 @@ function init() {
   els.swingReset = $('#swing-reset');
   els.uncertaintyInfo = $('#uncertainty-info');
   els.stressToggle = $('#stress-toggle');
+  els.citiesToggle = $('#cities-toggle');
 
   const generated = document.createElement('optgroup');
   generated.label = 'Generated maps';
@@ -2557,6 +2632,7 @@ function init() {
     els.size.append(real);
   }
   ui.party = storageGet(PARTY_KEY) === 'rep' ? 'rep' : 'dem';
+  ui.cities = storageGet(CITIES_KEY) !== '0';
   if (['pop', 'both', 'none', 'turnout'].includes(storageGet(LABEL_KEY))) ui.label = storageGet(LABEL_KEY);
 
   const params = new URLSearchParams(window.location.search);
